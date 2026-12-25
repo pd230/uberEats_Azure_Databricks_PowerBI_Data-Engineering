@@ -1,0 +1,30 @@
+{
+	"name": "sql_metadata_param",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_sql_source",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"file_name": {
+				"type": "string"
+			},
+			"schema_name": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": {
+				"value": "@dataset().schema_name",
+				"type": "Expression"
+			},
+			"table": {
+				"value": "@dataset().file_name",
+				"type": "Expression"
+			}
+		}
+	}
+}
