@@ -1,0 +1,16 @@
+{
+	"name": "ubereatadf1",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "centralindia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "28373996-3e99-4ff0-bfc9-79ff95c75c2b",
+		"tenantId": "69471d69-7079-4223-b2df-4e3ef2242fad"
+	}
+}

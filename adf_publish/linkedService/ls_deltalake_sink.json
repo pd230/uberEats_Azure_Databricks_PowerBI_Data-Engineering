@@ -1,0 +1,12 @@
+{
+	"name": "ls_deltalake_sink",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"description": "migrating data to delta lake",
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://ubereatsstrg.dfs.core.windows.net/"
+		}
+	}
+}
