@@ -1,0 +1,20 @@
+{
+	"name": "csv_metadata_json",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_csv_metadata_",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "csv_metadata.json",
+				"folderPath": "csv_metadata",
+				"fileSystem": "bronze"
+			}
+		},
+		"schema": {}
+	}
+}
