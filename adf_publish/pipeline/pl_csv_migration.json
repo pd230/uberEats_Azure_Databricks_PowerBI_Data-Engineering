@@ -27,9 +27,10 @@
 						}
 					},
 					"dataset": {
-						"referenceName": "csv_metadata_json",
+						"referenceName": "csv_metadata_ds",
 						"type": "DatasetReference"
-					}
+					},
+					"firstRowOnly": false
 				}
 			}
 		],
