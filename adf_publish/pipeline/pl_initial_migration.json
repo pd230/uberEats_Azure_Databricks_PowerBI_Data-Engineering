@@ -187,7 +187,10 @@
 							"typeProperties": {
 								"source": {
 									"type": "AzureSqlSource",
-									"sqlReaderQuery": "@concat(\n    'SELECT MAX(COALESCE(',\n    'TRY_CONVERT(DATETIME2, ', item().watermark_column, ', 126), ',\n    'TRY_CONVERT(DATETIME2, ', item().watermark_column, ', 23), ',\n    'TRY_CONVERT(DATETIME2, ', item().watermark_column, ', 101)',\n    ')) AS NewWatermark FROM ',\n    item().schema_name,\n    '.',\n    item().table_name\n)",
+									"sqlReaderQuery": {
+										"value": "@concat(\n    'SELECT MAX(COALESCE(',\n    'TRY_CONVERT(DATETIME2, ', item().watermark_column, ', 126), ',\n    'TRY_CONVERT(DATETIME2, ', item().watermark_column, ', 23), ',\n    'TRY_CONVERT(DATETIME2, ', item().watermark_column, ', 101)',\n    ')) AS NewWatermark FROM ',\n    item().schema_name,\n    '.',\n    item().table_name\n)",
+										"type": "Expression"
+									},
 									"queryTimeout": "02:00:00",
 									"partitionOption": "None"
 								},
@@ -208,6 +211,69 @@
 							}
 						}
 					]
+				}
+			},
+			{
+				"name": "initial_migration_Notify_Success_web",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "ForEach_sql_table",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"headers": {
+						"Content-Type": "application/json"
+					},
+					"url": "https://prod-04.centralindia.logic.azure.com:443/workflows/8a9e5a5b55574abeb9bc11cf0e1c099e/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=wJ3r8XEMFvZ15Le0aMU45Vk8PPx4-pypv5lmlYto9FM",
+					"body": {
+						"pipelineName": "@{pipeline().Pipeline}",
+						"status": "SUCCESS",
+						"runId": "@{pipeline().RunId}",
+						"message": "Uber Eats initial migration completed successfully."
+					}
+				}
+			},
+			{
+				"name": "Initial_Migration_Notify_Failure",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "ForEach_sql_table",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-04.centralindia.logic.azure.com:443/workflows/8a9e5a5b55574abeb9bc11cf0e1c099e/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=wJ3r8XEMFvZ15Le0aMU45Vk8PPx4-pypv5lmlYto9FM",
+					"body": {
+						"pipelineName": "@{pipeline().Pipeline}",
+						"status": "FAILURE",
+						"runId": "@{pipeline().RunId}",
+						"message": "Uber Eats initial migration failed. Check ADF monitoring."
+					}
 				}
 			}
 		],
