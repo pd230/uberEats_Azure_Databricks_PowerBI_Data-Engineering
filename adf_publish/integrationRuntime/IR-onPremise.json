@@ -1,0 +1,6 @@
+{
+	"name": "IR-onPremise",
+	"properties": {
+		"type": "SelfHosted"
+	}
+}
