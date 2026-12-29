@@ -5,9 +5,9 @@
 		"annotations": [],
 		"type": "FileServer",
 		"typeProperties": {
-			"host": "\\DESKTOP-9GIHI8Q\\ADF_Source",
+			"host": "\\\\DESKTOP-9GIHI8Q\\ADF_Source",
 			"userId": "desktop-9gihi8q\\admin",
-			"encryptedCredential": "eyJDcmVkZW50aWFsSWQiOiI0MDYxNTY5NS0zODZkLTQ5NTQtODZlZC0xYzQwNDY2ZTRlYTciLCJWZXJzaW9uIjoiMi4wIiwiQ2xhc3NUeXBlIjoiTWljcm9zb2Z0LkRhdGFQcm94eS5Db3JlLkludGVyU2VydmljZURhdGFDb250cmFjdC5DcmVkZW50aWFsU1UwNkNZMTQifQ=="
+			"encryptedCredential": "eyJDcmVkZW50aWFsSWQiOiI5MWY3ZjJhNi01MTZjLTRkMjItYTI0OC05MmU1ZDc4MzdhNjEiLCJWZXJzaW9uIjoiMi4wIiwiQ2xhc3NUeXBlIjoiTWljcm9zb2Z0LkRhdGFQcm94eS5Db3JlLkludGVyU2VydmljZURhdGFDb250cmFjdC5DcmVkZW50aWFsU1UwNkNZMTQifQ=="
 		},
 		"connectVia": {
 			"referenceName": "IR-onPremise",
