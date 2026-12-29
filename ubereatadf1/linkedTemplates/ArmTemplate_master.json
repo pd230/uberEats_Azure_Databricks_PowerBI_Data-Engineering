@@ -7,6 +7,22 @@
 			"metadata": "Data Factory name",
 			"defaultValue": "ubereatadf1"
 		},
+		"ls_csv_source_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'ls_csv_source'"
+		},
+		"ls_csv_metadata__properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://ubereatsstrg.dfs.core.windows.net/"
+		},
+		"ls_csv_source_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "C:\\ADF_Source"
+		},
+		"ls_csv_source_properties_typeProperties_userId": {
+			"type": "string",
+			"defaultValue": "DESKTOP-9GIHI8Q\\adfuser"
+		},
 		"ls_deltalake_sink_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://ubereatsstrg.dfs.core.windows.net/"
@@ -46,6 +62,12 @@
 					"factoryName": {
 						"value": "[parameters('factoryName')]"
 					},
+					"ls_csv_source_password": {
+						"value": "[parameters('ls_csv_source_password')]"
+					},
+					"ls_csv_metadata__properties_typeProperties_url": {
+						"value": "[parameters('ls_csv_metadata__properties_typeProperties_url')]"
+					},
 					"ls_deltalake_sink_properties_typeProperties_url": {
 						"value": "[parameters('ls_deltalake_sink_properties_typeProperties_url')]"
 					},
@@ -54,6 +76,12 @@
 					},
 					"ls_sql_source_properties_typeProperties_database": {
 						"value": "[parameters('ls_sql_source_properties_typeProperties_database')]"
+					},
+					"ls_csv_source_properties_typeProperties_host": {
+						"value": "[parameters('ls_csv_source_properties_typeProperties_host')]"
+					},
+					"ls_csv_source_properties_typeProperties_userId": {
+						"value": "[parameters('ls_csv_source_properties_typeProperties_userId')]"
 					}
 				}
 			},

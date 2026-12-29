@@ -7,6 +7,14 @@
 			"metadata": "Data Factory name",
 			"defaultValue": "ubereatadf1"
 		},
+		"ls_csv_source_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'ls_csv_source'"
+		},
+		"ls_csv_metadata__properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://ubereatsstrg.dfs.core.windows.net/"
+		},
 		"ls_deltalake_sink_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://ubereatsstrg.dfs.core.windows.net/"
@@ -18,12 +26,33 @@
 		"ls_sql_source_properties_typeProperties_database": {
 			"type": "string",
 			"defaultValue": "uberEatsDB"
+		},
+		"ls_csv_source_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "C:\\ADF_Source"
+		},
+		"ls_csv_source_properties_typeProperties_userId": {
+			"type": "string",
+			"defaultValue": "DESKTOP-9GIHI8Q\\adfuser"
 		}
 	},
 	"variables": {
 		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
 	},
 	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_csv_metadata_')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobFS",
+				"typeProperties": {
+					"url": "[parameters('ls_csv_metadata__properties_typeProperties_url')]"
+				}
+			},
+			"dependsOn": []
+		},
 		{
 			"name": "[concat(parameters('factoryName'), '/ls_deltalake_sink')]",
 			"type": "Microsoft.DataFactory/factories/linkedServices",
@@ -55,6 +84,43 @@
 				}
 			},
 			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/IR-onPremise')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "SelfHosted",
+				"typeProperties": {
+					"selfContainedInteractiveAuthoringEnabled": true
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/csv_metadata_ds')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_csv_metadata_",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"fileName": "csv_metadata.json",
+						"folderPath": "csv_metadata",
+						"fileSystem": "bronze"
+					}
+				},
+				"schema": {}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_csv_metadata_')]"
+			]
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/sink_ds')]",
@@ -274,6 +340,102 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/ls_csv_source')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "FileServer",
+				"typeProperties": {
+					"host": "[parameters('ls_csv_source_properties_typeProperties_host')]",
+					"userId": "[parameters('ls_csv_source_properties_typeProperties_userId')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('ls_csv_source_password')]"
+					}
+				},
+				"connectVia": {
+					"referenceName": "IR-onPremise",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/IR-onPremise')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/csv_sink_ds1')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_deltalake_sink",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"target_folder": {
+						"type": "string"
+					},
+					"file_name": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"fileName": {
+							"value": "@dataset().file_name",
+							"type": "Expression"
+						},
+						"folderPath": {
+							"value": "@dataset().target_folder",
+							"type": "Expression"
+						},
+						"fileSystem": "bronze"
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "driver_id",
+						"type": "String"
+					},
+					{
+						"name": "driver_name",
+						"type": "String"
+					},
+					{
+						"name": "phone",
+						"type": "String"
+					},
+					{
+						"name": "vehicle_type",
+						"type": "String"
+					},
+					{
+						"name": "city",
+						"type": "String"
+					},
+					{
+						"name": "join_date",
+						"type": "String"
+					},
+					{
+						"name": "status",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_deltalake_sink')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/pl_initial_migration')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -490,6 +652,72 @@
 								}
 							]
 						}
+					},
+					{
+						"name": "initial_migration_Notify_Success_web",
+						"type": "WebActivity",
+						"dependsOn": [
+							{
+								"activity": "ForEach_sql_table",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"method": "POST",
+							"headers": {
+								"Content-Type": "application/json"
+							},
+							"url": "https://prod-04.centralindia.logic.azure.com:443/workflows/8a9e5a5b55574abeb9bc11cf0e1c099e/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=wJ3r8XEMFvZ15Le0aMU45Vk8PPx4-pypv5lmlYto9FM",
+							"body": {
+								"pipelineName": "@{pipeline().Pipeline}",
+								"status": "SUCCESS",
+								"runId": "@{pipeline().RunId}",
+								"message": "Uber Eats initial migration completed successfully."
+							}
+						}
+					},
+					{
+						"name": "Initial_Migration_Notify_Failure",
+						"type": "WebActivity",
+						"dependsOn": [
+							{
+								"activity": "ForEach_sql_table",
+								"dependencyConditions": [
+									"Failed"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"method": "POST",
+							"headers": {
+								"Content-Type": "application/json"
+							},
+							"url": "https://prod-04.centralindia.logic.azure.com:443/workflows/8a9e5a5b55574abeb9bc11cf0e1c099e/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=wJ3r8XEMFvZ15Le0aMU45Vk8PPx4-pypv5lmlYto9FM",
+							"body": {
+								"pipelineName": "@{pipeline().Pipeline}",
+								"status": "FAILURE",
+								"runId": "@{pipeline().RunId}",
+								"message": "Uber Eats initial migration failed. Check ADF monitoring."
+							}
+						}
 					}
 				],
 				"policy": {
@@ -503,6 +731,187 @@
 				"[concat(variables('factoryId'), '/datasets/sql_metadata_param')]",
 				"[concat(variables('factoryId'), '/datasets/sink_ds')]",
 				"[concat(variables('factoryId'), '/linkedServices/ls_sql_source')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/csv_source_fs_ds')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_csv_source",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"file_name": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "FileServerLocation",
+						"fileName": {
+							"value": "@dataset().file_name",
+							"type": "Expression"
+						}
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_csv_source')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pl_csv_migration')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "metadata_Lookup",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "JsonSource",
+								"storeSettings": {
+									"type": "AzureBlobFSReadSettings",
+									"recursive": true,
+									"enablePartitionDiscovery": false
+								},
+								"formatSettings": {
+									"type": "JsonReadSettings"
+								}
+							},
+							"dataset": {
+								"referenceName": "csv_metadata_ds",
+								"type": "DatasetReference",
+								"parameters": {}
+							},
+							"firstRowOnly": false
+						}
+					},
+					{
+						"name": "ForEach_csv",
+						"type": "ForEach",
+						"dependsOn": [
+							{
+								"activity": "metadata_Lookup",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@activity('metadata_Lookup').output.value",
+								"type": "Expression"
+							},
+							"isSequential": true,
+							"activities": [
+								{
+									"name": "Copy data1",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "DelimitedTextSource",
+											"storeSettings": {
+												"type": "FileServerReadSettings",
+												"recursive": true,
+												"enablePartitionDiscovery": false
+											},
+											"formatSettings": {
+												"type": "DelimitedTextReadSettings"
+											}
+										},
+										"sink": {
+											"type": "DelimitedTextSink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings"
+											},
+											"formatSettings": {
+												"type": "DelimitedTextWriteSettings",
+												"quoteAllText": true,
+												"fileExtension": ".txt"
+											}
+										},
+										"enableStaging": false,
+										"translator": {
+											"type": "TabularTranslator",
+											"typeConversion": true,
+											"typeConversionSettings": {
+												"allowDataTruncation": true,
+												"treatBooleanAsNumber": false
+											}
+										}
+									},
+									"inputs": [
+										{
+											"referenceName": "csv_source_fs_ds",
+											"type": "DatasetReference",
+											"parameters": {
+												"file_name": {
+													"value": "@item().file_name",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "csv_sink_ds1",
+											"type": "DatasetReference",
+											"parameters": {
+												"target_folder": {
+													"value": "@item().target_folder",
+													"type": "Expression"
+												},
+												"file_name": {
+													"value": "@item().file_name",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/csv_metadata_ds')]",
+				"[concat(variables('factoryId'), '/datasets/csv_source_fs_ds')]",
+				"[concat(variables('factoryId'), '/datasets/csv_sink_ds1')]"
 			]
 		}
 	]

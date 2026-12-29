@@ -5,6 +5,18 @@
 		"factoryName": {
 			"value": "ubereatadf1"
 		},
+		"ls_csv_source_password": {
+			"value": ""
+		},
+		"ls_csv_metadata__properties_typeProperties_url": {
+			"value": "https://ubereatsstrg.dfs.core.windows.net/"
+		},
+		"ls_csv_source_properties_typeProperties_host": {
+			"value": "C:\\ADF_Source"
+		},
+		"ls_csv_source_properties_typeProperties_userId": {
+			"value": "DESKTOP-9GIHI8Q\\adfuser"
+		},
 		"ls_deltalake_sink_properties_typeProperties_url": {
 			"value": "https://ubereatsstrg.dfs.core.windows.net/"
 		},
