@@ -14,7 +14,8 @@
 						"referenceName": "APIKeyVault",
 						"type": "LinkedServiceReference"
 					},
-					"secretName": "UberEatsApiKey"
+					"secretName": "UberEatsApiKey",
+					"secretVersion": "134a2dd660fd4c63be0f8b906d4983fe"
 				}
 			}
 		}
