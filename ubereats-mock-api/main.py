@@ -252,7 +252,7 @@ def home():
             "/payments",
             "/deliveries",
             "/ratings",
-            "/order-status",
+            "/order_status",
             "/watermarks",
             "/payments/generate-test-data"
         ]
@@ -390,7 +390,7 @@ def get_ratings(
 # =========================================================
 
 @app.get(
-    "/order-status",
+    "/order_status",
     tags=["Order Status"]
 )
 def get_order_status(
@@ -461,7 +461,7 @@ def get_watermarks(
             "ratings.json",
             "updated_at"
         ),
-        "order-status": get_max_timestamp(
+        "order_status": get_max_timestamp(
             "order_status.json",
             "status_timestamp"
         )
