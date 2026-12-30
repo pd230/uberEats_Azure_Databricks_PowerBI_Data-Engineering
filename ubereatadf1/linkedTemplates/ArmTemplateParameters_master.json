@@ -8,6 +8,9 @@
 		"ls_csv_source_password": {
 			"value": ""
 		},
+		"APIKeyVault_properties_typeProperties_baseUrl": {
+			"value": "https://API-KEY-userEats.vault.azure.net/"
+		},
 		"ls_csv_metadata__properties_typeProperties_url": {
 			"value": "https://ubereatsstrg.dfs.core.windows.net/"
 		},
@@ -19,6 +22,9 @@
 		},
 		"ls_deltalake_sink_properties_typeProperties_url": {
 			"value": "https://ubereatsstrg.dfs.core.windows.net/"
+		},
+		"ls_mock_API_RestService_properties_typeProperties_url": {
+			"value": "https://ubereats-mock-api-8827.onrender.com"
 		},
 		"ls_sql_source_properties_typeProperties_server": {
 			"value": "ubereatssqlserver.database.windows.net"
