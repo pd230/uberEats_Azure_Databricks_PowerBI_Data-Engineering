@@ -11,7 +11,7 @@
 			"location": {
 				"type": "AzureBlobFSLocation",
 				"fileName": "csv_metadata.json",
-				"folderPath": "csv_metadata",
+				"folderPath": "metadata",
 				"fileSystem": "bronze"
 			}
 		},
