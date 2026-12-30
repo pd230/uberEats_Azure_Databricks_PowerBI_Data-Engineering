@@ -1,0 +1,23 @@
+{
+	"name": "api_source_RestResource_ds",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_mock_API_RestService",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"p_rel_url": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "RestResource",
+		"typeProperties": {
+			"relativeUrl": {
+				"value": "@dataset().p_rel_url",
+				"type": "Expression"
+			}
+		},
+		"schema": []
+	}
+}
