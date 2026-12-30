@@ -8,6 +8,9 @@
 		"parameters": {
 			"target_folder": {
 				"type": "string"
+			},
+			"file_name": {
+				"type": "string"
 			}
 		},
 		"annotations": [],
@@ -16,9 +19,10 @@
 			"location": {
 				"type": "AzureBlobFSLocation",
 				"fileName": {
-					"value": "@dataset().target_folder",
+					"value": "@concat(dataset().file_name, '.json')",
 					"type": "Expression"
 				},
+				"folderPath": "@dataset().target_folder",
 				"fileSystem": "bronze"
 			}
 		},

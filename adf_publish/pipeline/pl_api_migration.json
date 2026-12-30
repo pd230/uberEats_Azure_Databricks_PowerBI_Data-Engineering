@@ -105,6 +105,10 @@
 										"target_folder": {
 											"value": "@item().target_folder",
 											"type": "Expression"
+										},
+										"file_name": {
+											"value": "@item().endpoint_name",
+											"type": "Expression"
 										}
 									}
 								}
