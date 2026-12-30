@@ -1,0 +1,22 @@
+{
+	"name": "ls_mock_API_RestService",
+	"properties": {
+		"annotations": [],
+		"type": "RestService",
+		"typeProperties": {
+			"url": "https://ubereats-mock-api-8827.onrender.com",
+			"enableServerCertificateValidation": true,
+			"authenticationType": "Anonymous",
+			"authHeaders": {
+				"X-API-Key": {
+					"type": "AzureKeyVaultSecret",
+					"store": {
+						"referenceName": "APIKeyVault",
+						"type": "LinkedServiceReference"
+					},
+					"secretName": "UberEatsApiKey"
+				}
+			}
+		}
+	}
+}
