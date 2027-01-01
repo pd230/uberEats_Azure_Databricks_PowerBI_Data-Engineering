@@ -19,10 +19,13 @@
 			"location": {
 				"type": "AzureBlobFSLocation",
 				"fileName": {
-					"value": "@concat(dataset().file_name, '.json')",
+					"value": "@concat(dataset().file_name)",
 					"type": "Expression"
 				},
-				"folderPath": "@dataset().target_folder",
+				"folderPath": {
+					"value": "@dataset().target_folder",
+					"type": "Expression"
+				},
 				"fileSystem": "bronze"
 			}
 		},
