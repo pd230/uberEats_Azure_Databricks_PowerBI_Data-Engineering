@@ -108,7 +108,14 @@
 								{
 									"name": "Copy_API_data",
 									"type": "Copy",
-									"dependsOn": [],
+									"dependsOn": [
+										{
+											"activity": "Get_Source_Watermark_web",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
 									"policy": {
 										"timeout": "0.12:00:00",
 										"retry": 0,
@@ -124,7 +131,7 @@
 											"requestInterval": "00.00:00:00.010",
 											"requestMethod": "GET",
 											"paginationRules": {
-												"supportRFC5988": "true"
+												"AbsoluteUrl": "$.$.next"
 											}
 										},
 										"sink": {
@@ -144,7 +151,7 @@
 											"type": "DatasetReference",
 											"parameters": {
 												"p_rel_url": {
-													"value": "@item().relative_url",
+													"value": "@concat(\n    item().relative_url,\n    '?updated_after=',\n    activity('api_waterMark_lookup').output.firstRow.last_watermark\n)\n",
 													"type": "Expression"
 												}
 											}
@@ -160,12 +167,112 @@
 													"type": "Expression"
 												},
 												"file_name": {
-													"value": "@item().endpoint_name",
+													"value": "@concat(\n    item().endpoint_name,\n    '_',\n    formatDateTime(utcNow(),'yyyyMMdd_HHmmss'),\n    '.json'\n)",
 													"type": "Expression"
 												}
 											}
 										}
 									]
+								},
+								{
+									"name": "api_waterMark_lookup",
+									"type": "Lookup",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "AzureSqlSource",
+											"sqlReaderQuery": {
+												"value": "@concat(\n    'SELECT CONVERT(VARCHAR(33), last_watermark, 127) AS last_watermark FROM dbo.api_watermark_control WHERE endpoint_name = ''',\n    item().endpoint_name,\n    ''''\n)",
+												"type": "Expression"
+											},
+											"queryTimeout": "02:00:00",
+											"partitionOption": "None"
+										},
+										"dataset": {
+											"referenceName": "api_waterMark_ds",
+											"type": "DatasetReference",
+											"parameters": {}
+										},
+										"firstRowOnly": true
+									}
+								},
+								{
+									"name": "api_sp_watermark",
+									"type": "SqlServerStoredProcedure",
+									"dependsOn": [
+										{
+											"activity": "Copy_API_data",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"storedProcedureName": "[[dbo].[Api_waterMarkUpdate_storeProcedure]",
+										"storedProcedureParameters": {
+											"endpoint_name": {
+												"value": {
+													"value": "@item().endpoint_name",
+													"type": "Expression"
+												},
+												"type": "String"
+											},
+											"new_watermark": {
+												"value": {
+													"value": "@activity('Get_Source_Watermark_web').output[item().endpoint_name]",
+													"type": "Expression"
+												},
+												"type": "DateTimeOffset"
+											}
+										}
+									},
+									"linkedServiceName": {
+										"referenceName": "ls_sql_source",
+										"type": "LinkedServiceReference"
+									}
+								},
+								{
+									"name": "Get_Source_Watermark_web",
+									"type": "WebActivity",
+									"dependsOn": [
+										{
+											"activity": "api_waterMark_lookup",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"method": "GET",
+										"headers": {
+											"X-API-Key": "8cc5dad0babd8195edffb2c7ec4b85aa"
+										},
+										"url": "https://ubereats-mock-api-8827.onrender.com/watermarks"
+									}
 								}
 							]
 						}
@@ -179,7 +286,9 @@
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/api_metadata_ds')]",
 				"[concat(variables('factoryId'), '/datasets/api_source_RestResource_ds')]",
-				"[concat(variables('factoryId'), '/datasets/api_sink_Json')]"
+				"[concat(variables('factoryId'), '/datasets/api_sink_Json')]",
+				"[concat(variables('factoryId'), '/datasets/api_waterMark_ds')]",
+				"[concat(variables('factoryId'), '/linkedServices/ls_sql_source')]"
 			]
 		},
 		{
@@ -674,7 +783,7 @@
 					"location": {
 						"type": "AzureBlobFSLocation",
 						"fileName": {
-							"value": "@concat(dataset().file_name, '.json')",
+							"value": "@concat(dataset().file_name)",
 							"type": "Expression"
 						},
 						"folderPath": {
@@ -716,6 +825,27 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/ls_mock_API_RestService')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/api_waterMark_ds')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_sql_source",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [],
+				"typeProperties": {
+					"schema": "dbo",
+					"table": "api_watermark_control"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_sql_source')]"
 			]
 		},
 		{
