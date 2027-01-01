@@ -2,6 +2,7 @@ from fastapi import FastAPI, Query, HTTPException, Depends
 from fastapi.security import APIKeyHeader
 from typing import Optional
 from datetime import datetime, timezone
+from urllib.parse import urlencode
 import json
 import os
 import random
@@ -224,6 +225,31 @@ def process_data(
         total_pages = 0
 
     # -----------------------------------------------------
+    # NEXT PAGE URL
+    # -----------------------------------------------------
+
+    next_url = None
+
+    if page < total_pages:
+
+        endpoint = file_name.replace(".json", "")
+
+        params = {
+            "page": page + 1,
+            "page_size": page_size
+        }
+
+        if updated_after:
+            params["updated_after"] = updated_after
+
+        next_url = (
+            "https://ubereats-mock-api-8827.onrender.com/"
+            + endpoint
+            + "?"
+            + urlencode(params)
+        )
+
+    # -----------------------------------------------------
     # API RESPONSE
     # -----------------------------------------------------
 
@@ -234,7 +260,8 @@ def process_data(
             "page_size": page_size,
             "total_records": total_records,
             "total_pages": total_pages
-        }
+        },
+        "next": next_url
     }
 
 
@@ -430,13 +457,6 @@ def get_order_status(
 # =========================================================
 # CENTRALIZED WATERMARK ENDPOINT
 # =========================================================
-#
-# GET /watermarks
-#
-# The API dynamically calculates the current watermark for
-# each source from its current JSON data.
-#
-# =========================================================
 
 @app.get(
     "/watermarks",
@@ -471,14 +491,6 @@ def get_watermarks(
 # =========================================================
 # TEST DATA GENERATOR
 # =========================================================
-#
-# POST /payments/generate-test-data
-#
-# This creates a new payment with the current UTC timestamp.
-# It lets us demonstrate incremental loading without
-# redeploying the API.
-#
-# =========================================================
 
 @app.post("/payments/generate-test-data", tags=["Test Data"])
 def generate_payment_test_data(api_key: str = Depends(verify_api_key)):
@@ -500,6 +512,7 @@ def generate_payment_test_data(api_key: str = Depends(verify_api_key)):
     except OSError as exc:
         raise HTTPException(status_code=500, detail=f"Unable to write test data: {exc}")
     return {"message": "Test payment created", "record": new_payment}
+
 
 # =========================================================
 # APPLICATION STARTUP
