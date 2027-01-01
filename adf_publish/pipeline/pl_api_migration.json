@@ -114,7 +114,7 @@
 											"type": "Expression"
 										},
 										"file_name": {
-											"value": "@concat(\n    item().endpoint_name,\n    '_',\n    formatDateTime(utcNow(),'yyyyMMdd_HHmmss'),\n    '.json'\n)",
+											"value": "@concat(\n    item().endpoint_name, '.json'\n)",
 											"type": "Expression"
 										}
 									}
