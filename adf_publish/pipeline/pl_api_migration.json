@@ -44,11 +44,7 @@
 						]
 					}
 				],
-				"userProperties": [
-					{
-						"name": ""
-					}
-				],
+				"userProperties": [],
 				"typeProperties": {
 					"items": {
 						"value": "@activity('api_Lookup').output.value",
