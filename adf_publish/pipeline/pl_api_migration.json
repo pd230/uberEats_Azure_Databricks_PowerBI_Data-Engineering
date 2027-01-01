@@ -57,7 +57,7 @@
 							"type": "Copy",
 							"dependsOn": [
 								{
-									"activity": "api_waterMark_lookup",
+									"activity": "Get_Source_Watermark_web",
 									"dependencyConditions": [
 										"Succeeded"
 									]
@@ -78,7 +78,7 @@
 									"requestInterval": "00.00:00:00.010",
 									"requestMethod": "GET",
 									"paginationRules": {
-										"supportRFC5988": "true"
+										"AbsoluteUrl": "$.$.next"
 									}
 								},
 								"sink": {
@@ -169,9 +169,55 @@
 								"secureInput": false
 							},
 							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "[dbo].[Api_waterMarkUpdate_storeProcedure]",
+								"storedProcedureParameters": {
+									"endpoint_name": {
+										"value": {
+											"value": "@item().endpoint_name",
+											"type": "Expression"
+										},
+										"type": "String"
+									},
+									"new_watermark": {
+										"value": {
+											"value": "@activity('Get_Source_Watermark_web').output[item().endpoint_name]",
+											"type": "Expression"
+										},
+										"type": "DateTimeOffset"
+									}
+								}
+							},
 							"linkedServiceName": {
 								"referenceName": "ls_sql_source",
 								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "Get_Source_Watermark_web",
+							"type": "WebActivity",
+							"dependsOn": [
+								{
+									"activity": "api_waterMark_lookup",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"headers": {
+									"X-API-Key": "8cc5dad0babd8195edffb2c7ec4b85aa"
+								},
+								"url": "https://ubereats-mock-api-8827.onrender.com/watermarks"
 							}
 						}
 					]
