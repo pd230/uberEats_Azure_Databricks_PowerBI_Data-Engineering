@@ -10,3 +10,9 @@ Go
 GRANT EXECUTE
 ON OBJECT::dbo.UpdatePipelineWatermark
 TO [ubereatadf1];
+
+Go
+
+GRANT EXECUTE
+ON OBJECT::dbo.Api_waterMarkUpdate_storeProcedure
+TO [ubereatadf1];
