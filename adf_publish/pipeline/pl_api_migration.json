@@ -55,7 +55,14 @@
 						{
 							"name": "Copy_API_data",
 							"type": "Copy",
-							"dependsOn": [],
+							"dependsOn": [
+								{
+									"activity": "api_waterMark_lookup",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
 							"policy": {
 								"timeout": "0.12:00:00",
 								"retry": 0,
@@ -91,7 +98,7 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"p_rel_url": {
-											"value": "@concat(item().relative_url,'?updated_after=',pipeline().parameters.p_watermark)",
+											"value": "@concat(\n    item().relative_url,\n    '?updated_after=',\n    activity('api_waterMark_lookup').output.firstRow.last_watermark\n)\n",
 											"type": "Expression"
 										}
 									}
@@ -113,17 +120,61 @@
 									}
 								}
 							]
+						},
+						{
+							"name": "api_waterMark_lookup",
+							"type": "Lookup",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "AzureSqlSource",
+									"sqlReaderQuery": "@concat(\n    'SELECT CONVERT(VARCHAR(33), last_watermark, 127) AS last_watermark FROM dbo.api_watermark_control WHERE endpoint_name = ''',\n    item().endpoint_name,\n    ''''\n)",
+									"queryTimeout": "02:00:00",
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "api_waterMark_ds",
+									"type": "DatasetReference"
+								},
+								"firstRowOnly": true
+							}
+						},
+						{
+							"name": "Api_watermark_update_sp",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "Copy_API_data",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "ls_sql_source",
+								"type": "LinkedServiceReference"
+							}
 						}
 					]
 				}
 			}
 		],
-		"parameters": {
-			"p_watermark": {
-				"type": "string",
-				"defaultValue": "2026-12-30T00:00:00Z"
-			}
-		},
 		"annotations": []
 	}
 }
