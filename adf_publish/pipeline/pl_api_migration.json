@@ -136,7 +136,10 @@
 							"typeProperties": {
 								"source": {
 									"type": "AzureSqlSource",
-									"sqlReaderQuery": "@concat(\n    'SELECT CONVERT(VARCHAR(33), last_watermark, 127) AS last_watermark FROM dbo.api_watermark_control WHERE endpoint_name = ''',\n    item().endpoint_name,\n    ''''\n)",
+									"sqlReaderQuery": {
+										"value": "@concat(\n    'SELECT CONVERT(VARCHAR(33), last_watermark, 127) AS last_watermark FROM dbo.api_watermark_control WHERE endpoint_name = ''',\n    item().endpoint_name,\n    ''''\n)",
+										"type": "Expression"
+									},
 									"queryTimeout": "02:00:00",
 									"partitionOption": "None"
 								},
@@ -148,7 +151,7 @@
 							}
 						},
 						{
-							"name": "Api_watermark_update_sp",
+							"name": "api_sp_watermark",
 							"type": "SqlServerStoredProcedure",
 							"dependsOn": [
 								{
